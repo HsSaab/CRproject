@@ -1,0 +1,39 @@
+name: Build and test
+
+on: [push, pull_request]
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compilers and SDL2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libsdl2-dev gcc-mingw-w64-i686
+      - name: Test Linux x86-64
+        run: |
+          make -j2 test smoke
+          file build/linux/warehouse | tee /tmp/warehouse-linux-type
+          grep -q '64-bit.*x86-64' /tmp/warehouse-linux-type
+      - name: Build Windows x86
+        run: |
+          curl -fL --retry 3 https://www.libsdl.org/release/SDL2-devel-2.32.10-mingw.tar.gz -o /tmp/warehouse-sdl.tar.gz
+          tar -xzf /tmp/warehouse-sdl.tar.gz -C /tmp
+          make windows SDL_WIN=/tmp/SDL2-2.32.10/i686-w64-mingw32
+          file build/windows/warehouse.exe | tee /tmp/warehouse-windows-type
+          grep -Eq 'PE32 .*Intel (80386|i386)' /tmp/warehouse-windows-type
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 --branch 4.0.10 https://github.com/emscripten-core/emsdk.git /tmp/warehouse-emsdk
+          /tmp/warehouse-emsdk/emsdk install 4.0.10
+          /tmp/warehouse-emsdk/emsdk activate 4.0.10
+      - name: Build WebAssembly
+        run: |
+          source /tmp/warehouse-emsdk/emsdk_env.sh
+          make web
+          test -s build/web/index.html
