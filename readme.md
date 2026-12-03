@@ -34,11 +34,17 @@ Warehouse — головоломка по мотивам [Sokoban (1982)](https:
 
 ## Сборка из исходников
 
-| Сборка | Платформа | Цель компиляции |
+Все три сборки используют один набор исходников из этого репозитория.
+Три компилятора получают один и тот же `src/main.c` и исходники
+интерпретатора Lua. Скрипты `src/game.lua`, `src/levels.lua` и
+`src/bridge.lua` встраиваются в общий заголовок, который используется
+во всех сборках. Lua выполняет эти скрипты при запуске игры.
+
+| Команда | Компилятор C | Результат |
 | --- | --- | --- |
-| `build/linux/warehouse` | Linux, категория Unix | x86-64, 64 бита |
-| `build/windows/warehouse.exe` | Windows | x86 (i686), 32 бита |
-| `build/web/index.html` | Браузер | wasm32, WebAssembly |
+| `make CC=gcc` | GCC, x86-64 | `build/linux/warehouse` |
+| `make windows SDL_WIN=…` | MinGW-w64 GCC, i686 | `build/windows/warehouse.exe` |
+| `make web` | Emscripten (`emcc`), wasm32 | `build/web/index.html` |
 
 Используются C, GNU Make, Python 3, Lua 5.4 и SDL2. Исходники Lua 5.4.8
 включены в `vendor/`. Python встраивает скрипты в программу как исходный
@@ -49,7 +55,7 @@ Warehouse — головоломка по мотивам [Sokoban (1982)](https:
 
 ```sh
 sudo apt install build-essential pkg-config python3 libsdl2-dev
-make
+make CC=gcc
 ./build/linux/warehouse
 make test smoke
 ```
