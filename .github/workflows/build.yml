@@ -18,9 +18,7 @@ jobs:
           grep -q '64-bit.*x86-64' /tmp/warehouse-linux-type
       - name: Build Windows x86
         run: |
-          curl -fL --retry 3 https://www.libsdl.org/release/SDL2-devel-2.32.10-mingw.tar.gz -o /tmp/warehouse-sdl.tar.gz
-          tar -xzf /tmp/warehouse-sdl.tar.gz -C /tmp
-          make windows SDL_WIN=/tmp/SDL2-2.32.10/i686-w64-mingw32
+          make windows
           file build/windows/warehouse.exe | tee /tmp/warehouse-windows-type
           grep -Eq 'PE32 .*Intel (80386|i386)' /tmp/warehouse-windows-type
       - uses: actions/upload-artifact@v4
