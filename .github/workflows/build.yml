@@ -7,10 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install compilers and SDL2
+      - name: Install compilers
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libsdl2-dev gcc-mingw-w64-i686
+          sudo apt-get install -y build-essential gcc-mingw-w64-i686
       - name: Test Linux x86-64
         run: |
           make -j2 test smoke
@@ -35,9 +35,10 @@ jobs:
       - name: Run 32-bit Windows executable
         shell: pwsh
         run: |
-          $env:SDL_VIDEODRIVER = 'dummy'
-          .\warehouse.exe --smoke
+          $output = @('d', 'd', 'q') | .\warehouse.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $output
+          if ($output -notcontains 'LEVEL CLEAR - N: next level') { exit 1 }
   web:
     runs-on: ubuntu-latest
     steps:

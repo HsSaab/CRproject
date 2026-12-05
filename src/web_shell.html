@@ -4,28 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Warehouse</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #111a22;
-    }
-    canvas {
-      width: min(96vw, 640px, 128vh);
-      height: min(72vw, 480px, 96vh);
-    }
-  </style>
 </head>
 <body>
-  <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Warehouse game board"></canvas>
+  <h1>Warehouse</h1>
+  <p># wall · @ player · $ crate · . goal · * crate on goal · + player on goal</p>
+  <pre id="board" aria-label="Game board"></pre>
+  <form id="controls">
+    <label for="command">WASD: move · Z: undo · R: restart · N: next</label>
+    <input id="command" size="1" maxlength="1" autocomplete="off" disabled>
+    <button id="submit" disabled>Go</button>
+  </form>
   <script>
-    const canvas = document.getElementById('canvas');
-    canvas.addEventListener('keydown', (event) => {
-      if (event.key.startsWith('Arrow')) event.preventDefault();
+    const board = document.getElementById('board');
+    const form = document.getElementById('controls');
+    const command = document.getElementById('command');
+    const submit = document.getElementById('submit');
+    var Module = {
+      print(line) { board.textContent += line + '\n'; },
+      printErr(line) { board.textContent += line + '\n'; },
+      postRun() {
+        command.disabled = false;
+        submit.disabled = false;
+        command.focus();
+      }
+    };
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!command.value) return;
+      board.textContent = '';
+      Module._game_step(command.value.charCodeAt(0));
+      command.value = '';
+      command.focus();
     });
-    var Module = { canvas, onRuntimeInitialized: () => canvas.focus() };
   </script>
   {{{ SCRIPT }}}
 </body>
