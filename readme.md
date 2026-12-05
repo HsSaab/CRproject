@@ -21,18 +21,33 @@ Warehouse — головоломка по мотивам [Sokoban (1982)](https:
 Счётчик учитывает только успешные ходы. Заблокированный ход не изменяет поле.
 Отмена доступна и после победы, пока открыт текущий уровень.
 
-## Быстрый запуск из архива
+## Быстрый запуск из исходников
 
-- **Windows x86** — распакуйте архив и откройте `Windows/warehouse.exe`.
-  Библиотека `SDL2.dll` должна лежать рядом с игрой.
-- **Web** — откройте `Web/index.html` в браузере с WebAssembly. Весь код уже
-  внутри HTML, поэтому отдельный сервер не требуется. При необходимости
-  кликните по полю игры, чтобы вернуть ему фокус.
-- **Linux x86-64** — запустите `./Linux/warehouse`. Требуется SDL2
-  (например, пакет `libsdl2-2.0-0` в Debian/Ubuntu). Если после распаковки
-  потерялся признак исполняемого файла, выполните `chmod +x Linux/warehouse`.
+Откройте папку проекта с `Makefile` в VS Code и выберите
+**Terminal → New Terminal**. В PowerShell выполните:
 
-## Сборка из исходников
+```powershell
+wsl --cd "$($PWD.Path)" make run-windows
+```
+
+Команда открывает Ubuntu в папке проекта, собирает Windows-версию
+из текущих исходников и запускает `build/windows/warehouse.exe`.
+Из терминала Ubuntu, уже открытого в папке проекта, достаточно
+`make run-windows`.
+
+Если инструменты сборки ещё не установлены, один раз выполните в Ubuntu:
+
+```sh
+sudo apt install build-essential python3 gcc-mingw-w64-i686 curl
+```
+
+Makefile использует распакованную SDL2 из `SDL2-2.32.10/i686-w64-mingw32`,
+если эта папка лежит в корне проекта. Иначе он сам скачивает нужный архив
+при первой Windows-сборке и хранит его в `build/deps/`. Для SDK в другом
+месте можно передать путь через `SDL_WIN`, например
+`make run-windows SDL_WIN="/путь/к/i686-w64-mingw32"` из Ubuntu.
+
+## Платформы и компиляторы
 
 Все три сборки используют один набор исходников из этого репозитория.
 Три компилятора получают один и тот же `src/main.c` и исходники
@@ -43,7 +58,7 @@ Warehouse — головоломка по мотивам [Sokoban (1982)](https:
 | Команда | Компилятор C | Результат |
 | --- | --- | --- |
 | `make CC=gcc` | GCC, x86-64 | `build/linux/warehouse` |
-| `make windows SDL_WIN=…` | MinGW-w64 GCC, i686 | `build/windows/warehouse.exe` |
+| `make windows` | MinGW-w64 GCC, i686 | `build/windows/warehouse.exe` |
 | `make web` | Emscripten (`emcc`), wasm32 | `build/web/index.html` |
 
 Используются C, GNU Make, Python 3, Lua 5.4 и SDL2. Исходники Lua 5.4.8
@@ -55,23 +70,13 @@ Warehouse — головоломка по мотивам [Sokoban (1982)](https:
 
 ```sh
 sudo apt install build-essential pkg-config python3 libsdl2-dev
-make CC=gcc
-./build/linux/warehouse
+make run CC=gcc
 make test smoke
 ```
 
-### Windows x86 из Linux
-
-```sh
-sudo apt install build-essential python3 gcc-mingw-w64-i686 curl
-curl -fLO https://www.libsdl.org/release/SDL2-devel-2.32.10-mingw.tar.gz
-tar -xzf SDL2-devel-2.32.10-mingw.tar.gz
-make windows SDL_WIN="$PWD/SDL2-2.32.10/i686-w64-mingw32"
-file build/windows/warehouse.exe
-```
-
-Для Windows ожидается `PE32` и `Intel 80386` или `Intel i386`, для Linux команда
-`file build/linux/warehouse` покажет `ELF 64-bit` и `x86-64`.
+Проверить архитектуру файлов можно командами `file build/windows/warehouse.exe`
+и `file build/linux/warehouse`. Первая покажет PE32 и Intel x86, вторая —
+ELF 64-bit и x86-64.
 
 ### Web
 

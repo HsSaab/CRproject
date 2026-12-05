@@ -4,6 +4,15 @@ EMCC ?= emcc
 WIN_CC ?= i686-w64-mingw32-gcc
 SDL_CFLAGS ?= $(shell pkg-config --cflags sdl2)
 SDL_LIBS ?= $(shell pkg-config --libs sdl2)
+SDL_VERSION = 2.32.10
+SDL_MINGW_ARCHIVE = build/deps/SDL2-devel-$(SDL_VERSION)-mingw.tar.gz
+SDL_MINGW_SHA256 = 83a5d74012311edc3c0d40ea6faecbe57ad692aa033fa5dc273cc937e3938ff2
+SDL_LOCAL = SDL2-$(SDL_VERSION)/i686-w64-mingw32
+SDL_CACHED = build/deps/$(SDL_LOCAL)
+SDL_WIN ?= $(if $(wildcard $(SDL_LOCAL)/bin/SDL2.dll),$(SDL_LOCAL),$(SDL_CACHED))
+ifeq ($(SDL_WIN),$(SDL_CACHED))
+SDL_WIN_DEP = $(SDL_CACHED)/bin/SDL2.dll
+endif
 CFLAGS ?= -O2 -g
 PROJECT_WARNINGS = -Wall -Wextra -Wpedantic
 LUA_ARCHIVE = vendor/lua-5.4.8.tar.gz
@@ -17,8 +26,12 @@ GAME_SOURCE = src/main.c
 GAME_INPUTS = $(GAME_SOURCE) $(HEADER) $(LUA_READY)
 INCLUDES = -I$(LUA_DIR) -Ibuild
 
-.PHONY: all test smoke web windows clean
+.DELETE_ON_ERROR:
+.PHONY: all run test smoke web windows run-windows clean
 all: build/linux/warehouse
+
+run: build/linux/warehouse
+	./build/linux/warehouse
 
 $(HEADER): tools/embed_lua.py $(SCRIPTS)
 	mkdir -p $(@D)
@@ -47,12 +60,25 @@ smoke: build/linux/warehouse
 	SDL_VIDEODRIVER=dummy build/linux/warehouse --smoke
 
 windows: build/windows/warehouse.exe
+	cp "$(SDL_WIN)/bin/SDL2.dll" build/windows/
 
-build/windows/warehouse.exe: $(GAME_INPUTS)
-	test -n "$(SDL_WIN)" && test -f "$(SDL_WIN)/bin/SDL2.dll"
+run-windows: windows
+	./build/windows/warehouse.exe
+
+$(SDL_MINGW_ARCHIVE):
+	mkdir -p $(@D)
+	curl -fL --retry 3 "https://www.libsdl.org/release/$(@F)" -o "$@.tmp"
+	printf '%s  %s\n' "$(SDL_MINGW_SHA256)" "$@.tmp" | sha256sum -c -
+	mv "$@.tmp" "$@"
+
+$(SDL_CACHED)/bin/SDL2.dll: $(SDL_MINGW_ARCHIVE)
+	tar -xzf "$<" -C build/deps
+	touch "$@"
+
+build/windows/warehouse.exe: $(GAME_INPUTS) $(SDL_WIN_DEP)
+	test -f "$(SDL_WIN)/bin/SDL2.dll"
 	mkdir -p $(@D)
 	$(WIN_CC) $(CFLAGS) $(INCLUDES) -I"$(SDL_WIN)/include/SDL2" $(GAME_SOURCE) $(LUA_SOURCES) -L"$(SDL_WIN)/lib" -lSDL2 -lm -o $@
-	cp "$(SDL_WIN)/bin/SDL2.dll" $(@D)/
 
 web: build/web/index.html
 
