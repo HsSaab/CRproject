@@ -23,6 +23,23 @@ jobs:
           make windows SDL_WIN=/tmp/SDL2-2.32.10/i686-w64-mingw32
           file build/windows/warehouse.exe | tee /tmp/warehouse-windows-type
           grep -Eq 'PE32 .*Intel (80386|i386)' /tmp/warehouse-windows-type
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warehouse-windows-x86
+          path: build/windows/
+  windows-smoke:
+    runs-on: windows-latest
+    needs: native
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: warehouse-windows-x86
+      - name: Run 32-bit Windows executable
+        shell: pwsh
+        run: |
+          $env:SDL_VIDEODRIVER = 'dummy'
+          .\warehouse.exe --smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   web:
     runs-on: ubuntu-latest
     steps:
