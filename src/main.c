@@ -48,12 +48,12 @@ static void set_color(unsigned rgb)
 static unsigned tile_color(char tile)
 {
     switch (tile) {
-    case '#': return 0x536d82; /* wall */
-    case '.': return 0x347a58; /* goal */
-    case '$': return 0xe9a64c; /* crate */
-    case '*': return 0x83e6a8; /* crate on goal */
-    case '@': case '+': return 0x9bd5ff; /* player */
-    default: return 0x27343e; /* floor */
+    case '#': return 0x808080; /* wall */
+    case '.': return 0x008000; /* goal */
+    case '$': return 0xffff00; /* crate */
+    case '*': return 0x00ff00; /* crate on goal */
+    case '@': case '+': return 0x0080ff; /* player */
+    default: return 0x202020; /* floor */
     }
 }
 
@@ -73,7 +73,7 @@ static bool render(void)
     int left = (WIDTH - width * size) / 2;
     int top = (HEIGHT - height * size) / 2;
 
-    set_color(won ? 0x24503a : 0x111a22);
+    set_color(won ? 0x004000 : 0x000000);
     SDL_RenderClear(renderer);
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
